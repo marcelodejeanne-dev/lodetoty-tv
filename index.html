@@ -225,8 +225,13 @@
       align-items: center;
       justify-content: center;
       border: 1px solid rgba(255,255,255,0.1);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .video-box iframe { width: 100%; height: 100%; border: 0; }
+    .video-box.focused {
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+    }
 
     /* Modal del Mapa */
     .map-modal {
@@ -425,9 +430,10 @@
       video: () => `
         <h2>Conocé Yapeyú</h2>
         <p class="lead">Un breve recorrido por la cuna del Libertador, sus museos y nuestros rincones favoritos.</p>
-        <div class="video-box">
+        <div class="video-box navigable" id="video-card" data-video="XbRxJkF8DhQ">
           <iframe
-            src="https://www.youtube.com/embed/XbRxJkF8DhQ?rel=0&modestbranding=1"
+            id="yt-iframe"
+            src="https://www.youtube.com/embed/XbRxJkF8DhQ?rel=0&modestbranding=1&enablejsapi=1"
             title="Recorrido por Yapeyú"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen>
@@ -637,7 +643,7 @@
     let cardIdx = 0;
 
     function getNavCards() {
-      return Array.from(contenido.querySelectorAll(".card.navigable"));
+      return Array.from(contenido.querySelectorAll(".card.navigable, .video-box.navigable"));
     }
 
     function actualizarFoco() {
@@ -747,8 +753,15 @@
           actualizarFoco();
         } else if (e.key === "Enter") {
           e.preventDefault();
-          const mapId = cards[cardIdx].dataset.map;
-          if (mapId) abrirMapa(mapId);
+          const el = cards[cardIdx];
+          if (el.dataset.map) {
+            abrirMapa(el.dataset.map);
+          } else if (el.dataset.video) {
+            const iframe = document.getElementById("yt-iframe");
+            if (iframe) {
+              iframe.src = `https://www.youtube.com/embed/${el.dataset.video}?rel=0&modestbranding=1&autoplay=1`;
+            }
+          }
         } else if (e.key === "Escape" || e.key === "Backspace") {
           e.preventDefault();
           zona = "menu";
