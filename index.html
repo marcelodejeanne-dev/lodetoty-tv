@@ -264,9 +264,9 @@
     .qr-pill {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
       background: rgba(17, 24, 39, 0.9);
-      padding: 0.4rem 0.85rem;
+      padding: 0.55rem 0.95rem;
       border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.08);
     }
@@ -384,19 +384,22 @@
       costanera: { titulo: "Costanera de Yapeyú", query: "G5FM+VR Yapeyú, Corrientes" },
       museo_sm:  { titulo: "Museo San Martín", query: "G5FH+QM Yapeyú, Corrientes" },
       museo_hy:  { titulo: "Museo Histórico Yapeyú", query: "G5HM+H2 Yapeyú, Corrientes" },
-      iglesia:   { titulo: "Iglesia San Martín de Tours", query: "G5HM+MH Yapeyú, Corrientes" }
+      iglesia:   { titulo: "Iglesia San Martín de Tours", query: "G5HM+MH Yapeyú, Corrientes" },
+      turismo:   { titulo: "Oficina de Turismo Yapeyú", query: "G5HP+65 Yapeyú, Corrientes" }
     };
 
     // 3. Secciones
     const SECCIONES = {
       video: () => `
         <h2>Conocé Yapeyú</h2>
-        <p class="lead">Un breve recorrido por la cuna del Libertador, la costanera y nuestros rincones favoritos.</p>
+        <p class="lead">Un breve recorrido por la cuna del Libertador, sus museos y nuestros rincones favoritos.</p>
         <div class="video-box">
-          <div style="text-align:center; padding:2rem;">
-            <p style="font-size:1.4rem; margin-bottom:0.6rem;">🎥 Aquí irá tu video de Yapeyú</p>
-            <p style="color:#94a3b8;">Cuando tengas el link de YouTube, lo insertamos acá con reproducción automática.</p>
-          </div>
+          <iframe
+            src="https://www.youtube.com/embed/XbRxJkF8DhQ?rel=0&modestbranding=1"
+            title="Recorrido por Yapeyú"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
         </div>
       `,
       visitar: () => `
@@ -512,10 +515,16 @@
             <div class="horario">🕘 09:00 a 12:00 hs<br/>🕒 15:00 a 18:00 hs</div>
             <div class="map-hint">🗺️ OK para ver ubicación</div>
           </div>
-          <div class="card navigable" style="grid-column: span 2;" data-map="iglesia" onclick="abrirMapa('iglesia')">
+          <div class="card navigable" data-map="iglesia" onclick="abrirMapa('iglesia')">
             <h3>Iglesia San Martín de Tours</h3>
             <p>Obispo Romero 400-498, W3231 Yapeyú</p>
             <div class="horario">🕖 Horario variable: 07:00 a 19:00 hs</div>
+            <div class="map-hint">🗺️ OK para ver ubicación</div>
+          </div>
+          <div class="card navigable" data-map="turismo" onclick="abrirMapa('turismo')">
+            <h3>Oficina de Turismo Yapeyú</h3>
+            <p>Información turística y atención al visitante</p>
+            <div class="horario">🕘 09:00 a 12:00 hs<br/>🕒 15:00 a 19:00 hs</div>
             <div class="map-hint">🗺️ OK para ver ubicación</div>
           </div>
         </div>
