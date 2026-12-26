@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LO DE TOTY — Guía de Yapeyú</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #111827;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding-bottom: 5rem;
+    }
+
+    /* Encabezado fijo arriba */
+    header {
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.5px; }
+    .brand p { font-size: 0.78rem; color: var(--accent); margin-top: 0.1rem; }
+
+    .weather-pill {
+      background: #1e293b;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    /* Pestañas deslizables */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding: 0.85rem 1rem;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #070b14;
+      border-color: var(--accent);
+    }
+
+    /* Contenido */
+    main { padding: 0.2rem 1rem 1.5rem; }
+    .section { display: none; flex-direction: column; gap: 0.85rem; }
+    .section.active { display: flex; }
+
+    .section-title { font-size: 1.25rem; color: var(--accent); margin: 0.3rem 0 0.1rem; }
+    .section-lead { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.3rem; }
+
+    /* Tarjetas */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .card h3 { font-size: 1.05rem; line-height: 1.25; }
+    .card p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.4; }
+    .horario { font-size: 0.92rem; font-weight: 700; color: #fde047; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      width: fit-content;
+      color: #070b14;
+    }
+    .badge.delivery { background: var(--green); }
+    .badge.local { background: var(--amber); }
+    .badge.info { background: var(--accent); }
+
+    /* Botones de acción táctiles */
+    .actions { display: flex; gap: 0.55rem; margin-top: 0.3rem; flex-wrap: wrap; }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    .btn-map { background: #1e293b; color: var(--accent); border: 1px solid rgba(56,189,248,0.4); }
+    .btn-call { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.15); }
+    .btn-wa { background: var(--green); color: #070b14; }
+    .btn-copy { background: var(--accent); color: #070b14; }
+
+    .video-placeholder {
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 2.5rem 1.2rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Barra inferior fija de contacto */
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 15, 23, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 0.7rem 1rem;
+      display: flex;
+      gap: 0.6rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>LO DE TOTY</h1>
+      <p>Tu descanso en el corazón de la historia · Yapeyú</p>
+    </div>
+    <div class="weather-pill" id="clima-temp">--°C</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-target="visitar">📍 Qué visitar</button>
+    <button class="tab-btn" data-target="comer">🍽️ Dónde comer</button>
+    <button class="tab-btn" data-target="museos">🏛️ Museos</button>
+    <button class="tab-btn" data-target="eventos">🎉 Eventos 2027</button>
+    <button class="tab-btn" data-target="wifi">📶 Wi-Fi</button>
+    <button class="tab-btn" data-target="video">🎬 Video</button>
+  </div>
+
+  <main>
+    <!-- QUÉ VISITAR -->
+    <section class="section active" id="visitar">
+      <h2 class="section-title">Qué visitar en Yapeyú</h2>
+      <p class="section-lead">Tocá "Cómo llegar" para abrir la ruta en Google Maps.</p>
+
+      <div class="card">
+        <h3>Templete Casa Natal Gral. San Martín</h3>
+        <p>Sitio histórico nacional que resguarda los restos de la casa natal del Libertador.</p>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HP%2B7C%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Cómo llegar</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Centro de Interpretación "Padre Guillermo Furlong"</h3>
+        <p>Cultura Jesuítica - Guaraní en el corazón de la misión.</p>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HP%2B65%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Cómo llegar</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Costanera de Yapeyú</h3>
+        <p>Paseo frente al río Uruguay ideal para mates, caminatas y atardeceres.</p>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5FM%2BVR%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Cómo llegar</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Museo San Martín</h3>
+        <p>Objetos, historia y legado sanmartiniano.</p>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5FH%2BQM%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Cómo llegar</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Museo Histórico Yapeyú</h3>
+        <p>Patrimonio cultural y piezas históricas de la región.</p>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HM%2BH2%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Cómo llegar</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Iglesia San Martín de Tours</h3>
+        <p>Obispo Romero 400-498, W3231 Yapeyú.</p>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HM%2BMH%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Cómo llegar</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DÓNDE COMER -->
+    <section class="section" id="comer">
+      <h2 class="section-title">Dónde comer</h2>
+      <p class="section-lead">Llamá o escribí por WhatsApp con un solo toque.</p>
+
+      <div class="card">
+        <span class="badge local">En el lugar</span>
+        <h3>Dolce Vita</h3>
+        <p>Sgto. Cabral, Yapeyú</p>
+        <div class="actions">
+          <a class="btn btn-call" href="tel:+5493772620191">📞 Llamar</a>
+          <a class="btn btn-wa" href="https://wa.me/5493772620191" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge local">En el lugar</span>
+        <h3>Bistró</h3>
+        <p>Sgto. Cabral, Yapeyú</p>
+        <div class="actions">
+          <a class="btn btn-call" href="tel:+5493772626120">📞 Llamar</a>
+          <a class="btn btn-wa" href="https://wa.me/5493772626120" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge local">En el lugar</span>
+        <h3>Bar al Paso La Terminal</h3>
+        <p>Sgto. Cabral y Av. del Libertador</p>
+        <div class="actions">
+          <a class="btn btn-call" href="tel:+5493772431025">📞 Llamar</a>
+          <a class="btn btn-wa" href="https://wa.me/5493772431025" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge delivery">Delivery</span>
+        <h3>Patricia Comidas Caseras</h3>
+        <p>Envíos a domicilio en Yapeyú</p>
+        <div class="actions">
+          <a class="btn btn-call" href="tel:+5493772400939">📞 Llamar</a>
+          <a class="btn btn-wa" href="https://wa.me/5493772400939" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge delivery">Delivery</span>
+        <h3>Con Gusto y Sabor Casero</h3>
+        <p>Gral. O'Higgins y Av. del Libertador</p>
+        <div class="actions">
+          <a class="btn btn-call" href="tel:+5493772635806">📞 Llamar</a>
+          <a class="btn btn-wa" href="https://wa.me/5493772635806" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge delivery">Delivery</span>
+        <h3>Santo Pecado</h3>
+        <p>Envíos a domicilio en Yapeyú</p>
+        <div class="actions">
+          <a class="btn btn-call" href="tel:+5493775466321">📞 Llamar</a>
+          <a class="btn btn-wa" href="https://wa.me/5493775466321" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge info">Heladería</span>
+        <h3>Heladería Lauty</h3>
+        <p>Paso de los Patos, Yapeyú, Corrientes</p>
+      </div>
+    </section>
+
+    <!-- HORARIOS DE MUSEOS -->
+    <section class="section" id="museos">
+      <h2 class="section-title">Horarios de museos e iglesia</h2>
+      <p class="section-lead">Consultá por posibles cambios en feriados.</p>
+
+      <div class="card">
+        <h3>Templete Casa Natal Gral. San Martín</h3>
+        <div class="horario">🕘 09:00 a 19:00 hs</div>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HP%2B7C%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Ver ubicación</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Centro de Interpretación "Padre Guillermo Furlong"</h3>
+        <div class="horario">🕘 09:00 a 12:00 hs · 15:00 a 18:00 hs</div>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HP%2B65%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Ver ubicación</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Museo San Martín</h3>
+        <div class="horario">🕘 09:00 a 12:00 hs · 15:00 a 18:00 hs</div>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5FH%2BQM%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Ver ubicación</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Museo Histórico Yapeyú</h3>
+        <div class="horario">🕘 09:00 a 12:00 hs · 15:00 a 18:00 hs</div>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HM%2BH2%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Ver ubicación</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Iglesia San Martín de Tours</h3>
+        <p>Obispo Romero 400-498, W3231 Yapeyú</p>
+        <div class="horario">🕖 Horario variable: 07:00 a 19:00 hs</div>
+        <div class="actions">
+          <a class="btn btn-map" href="https://www.google.com/maps/search/?api=1&query=G5HM%2BMH%20Yapey%C3%BA%2C%20Corrientes" target="_blank">🗺️ Ver ubicación</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTOS 2027 -->
+    <section class="section" id="eventos">
+      <h2 class="section-title">Calendario de eventos 2027</h2>
+      <div class="card">
+        <span class="badge local">Enero</span>
+        <h3>Carnavales de Yapeyú</h3>
+        <div class="horario">📅 2 y 9 de enero de 2027</div>
+      </div>
+      <div class="card">
+        <span class="badge delivery">Febrero</span>
+        <h3>Nacimiento del Gral. San Martín</h3>
+        <p>Festival artístico y acto conmemorativo oficial.</p>
+        <div class="horario">📅 24 feb · Festival 21:00 hs<br/>📅 25 feb · Acto conmemorativo</div>
+      </div>
+      <div class="card">
+        <span class="badge info">Agosto</span>
+        <h3>Paso a la Inmortalidad del Gral. San Martín</h3>
+        <p>Vigilia musical y acto central conmemorativo.</p>
+        <div class="horario">📅 16 ago · Festival 21:00 hs<br/>📅 17 ago · Acto 14:00 hs</div>
+      </div>
+    </section>
+
+    <!-- WI-FI -->
+    <section class="section" id="wifi">
+      <h2 class="section-title">Wi-Fi del complejo</h2>
+      <div class="card">
+        <h3>Redes disponibles</h3>
+        <p><strong>Red:</strong> <span style="color:#fde047;">Toty 1</span> o <span style="color:#fde047;">Toty 2</span></p>
+        <p><strong>Contraseña:</strong> <span style="color:#38bdf8; font-weight:700;">toty1234</span></p>
+        <div class="actions">
+          <button class="btn btn-copy" onclick="copiarClave()">📋 Copiar contraseña</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="section" id="video">
+      <h2 class="section-title">Recorrido por Yapeyú</h2>
+      <div class="video-placeholder">
+        <p style="font-size:1.15rem; color:#fff; margin-bottom:0.4rem;">🎥 Video próximamente</p>
+        <p style="font-size:0.88rem;">Cuando lo subas, lo incrustamos acá también.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="btn btn-wa" href="https://wa.me/5493772538362?text=Hola%20Marcelo%2C%20te%20escribo%20desde%20la%20gu%C3%ADa%20de%20Lo%20de%20Toty" target="_blank">💬 WhatsApp de Lo de Toty</a>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab-btn");
+    const sections = document.querySelectorAll(".section");
+
+    tabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabs.forEach(b => b.classList.remove("active"));
+        sections.forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    function copiarClave() {
+      navigator.clipboard.writeText("toty1234").then(() => {
+        alert("¡Contraseña copiada: toty1234!");
+      });
+    }
+
+    async function cargarClima() {
+      try {
+        const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=-29.468&longitude=-56.817&current=temperature_2m");
+        const data = await res.json();
+        document.getElementById("clima-temp").textContent = `${Math.round(data.current.temperature_2m)}°C`;
+      } catch {
+        document.getElementById("clima-temp").textContent = "--°C";
+      }
+    }
+    cargarClima();
+  </script>
+</body>
+</html>
